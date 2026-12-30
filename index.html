@@ -1,0 +1,569 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqsad JEE</title>
+<style>
+:root{
+--bg:#10151e;--panel:#1b2430;--panel2:#273341;--header:#202b38;
+--tile:#263442;--blue:#a6c8b0;--cyan:#82c9ae;--purple:#b8a6c9;
+--orange:#d7b98c;--green:#8fc6a5;--text:#edf2ed;--muted:#aab7ae;
+--line:#3a4944;--input:#151e27;--track:#35443e;--btn:#102018
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,Arial,sans-serif}
+header{background:var(--header);padding:17px;border-bottom:1px solid var(--line)}
+.headerrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header h1{font-size:25px;margin:0}
+header p{font-size:10px;color:var(--muted);letter-spacing:1px;margin:4px 0 0}
+main{max-width:900px;margin:auto;padding:14px}
+.page{display:none}.page.active{display:block}
+.sectionhead{display:flex;align-items:center;gap:10px;margin:4px 0 15px}
+.sectionhead h2{font-size:20px;margin:0}
+button{font-family:inherit;cursor:pointer}
+button.primary{background:var(--blue);color:var(--btn);border:0;border-radius:10px;padding:11px 15px;font-weight:750}
+button.secondary,.settingsbutton,.back{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.settingsbutton{font-size:17px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:linear-gradient(145deg,var(--tile),var(--panel));border:1px solid var(--line);border-radius:15px;padding:14px;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer}
+.tile:active{transform:scale(.98)}
+.tile .ico{font-size:25px}.tile strong{display:block;margin-top:8px}.tile small{font-size:11px;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1;min-width:0}
+input,select,textarea{width:100%;padding:11px;background:var(--input);border:1px solid var(--line);border-radius:10px;color:var(--text);margin:5px 0;font:inherit}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--cyan);margin:0}
+input[type=file]{font-size:11px}
+label{display:inline-flex;align-items:center;gap:6px;font-size:12px}
+.muted{color:var(--muted);font-size:12px}
+.progress{height:8px;background:var(--track);border-radius:10px;overflow:hidden;margin:9px 0}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+.summary{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.stat{background:var(--panel2);padding:12px;border-radius:12px}
+.stat b{font-size:22px;display:block}.stat span{font-size:11px;color:var(--muted)}
+.chapter,.item{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+.chaptertop,.between{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.checks{display:flex;gap:13px;flex-wrap:wrap;margin-top:12px}
+.badge{font-size:10px;color:var(--cyan);background:var(--panel2);padding:4px 8px;border-radius:20px}
+.pie{width:105px;height:105px;border-radius:50%;display:grid;place-items:center;margin:12px auto;background:conic-gradient(var(--cyan) 0%,var(--track) 0)}
+.pie:after{content:attr(data-label);width:75px;height:75px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-weight:800}
+.theme-option{display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--panel2);border:2px solid var(--line);border-radius:12px;margin:8px 0;cursor:pointer}
+.theme-option.selected{border-color:var(--cyan)}
+.swatches{display:flex;gap:4px}.swatch{width:17px;height:17px;border-radius:50%;border:1px solid #ffffff44}
+.timer{font-size:48px;font-weight:800;text-align:center;margin:18px}
+.bigquestion{text-align:center;font-size:26px;font-weight:750;margin:18px 0}
+canvas{width:100%;height:200px;background:var(--input);border-radius:10px}
+.avatar{width:66px;height:66px;border-radius:50%;object-fit:cover;background:var(--panel2);border:2px solid var(--cyan)}
+.daygrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.day{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 2px;text-align:center;font-size:12px;cursor:pointer;min-height:47px}
+.day.selected{border:2px solid var(--cyan);background:var(--tile)}
+.day.today{color:var(--cyan)}
+.day small{display:block;font-size:9px;color:var(--muted)}
+.fab{position:fixed;right:19px;bottom:20px;width:54px;height:54px;border:0;border-radius:50%;font-size:27px;background:var(--cyan);color:#102018;box-shadow:0 4px 16px #0006;z-index:5}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+button.danger{background:#75454a;color:white;border:0;border-radius:9px;padding:8px}
+button.small{padding:7px 9px;font-size:11px}
+.theme-note{font-size:11px;color:var(--muted)}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.summary{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body data-theme="midnight">
+<header>
+ <div class="headerrow">
+  <div><h1>Maqsad JEE</h1><p>YOUR PERSONAL JEE MAIN 2028 WORKSPACE</p></div>
+  <button class="settingsbutton" onclick="openPage('settings')">⚙️</button>
+ </div>
+</header>
+<main>
+
+<section id="home" class="page active">
+ <div class="card">
+  <div class="between">
+   <div><div class="muted">YOUR OVERALL SYLLABUS</div><h2 id="homePercent">0%</h2></div>
+   <span class="badge">JEE MAIN</span>
+  </div>
+  <div class="progress"><span id="homeBar"></span></div>
+  <div class="muted" id="homeDone"></div>
+ </div>
+ <div class="card">
+  <div class="row" style="align-items:center">
+   <img id="homeAvatar" class="avatar" alt="Profile">
+   <div style="flex:1"><b id="homeName">Student</b><div class="muted">Your Maqsad JEE workspace</div></div>
+   <button class="secondary small" onclick="openPage('profile')">Edit profile</button>
+  </div>
+  <hr>
+  <div class="summary">
+   <div class="stat"><span>Today's study</span><b id="todayTime">0m</b></div>
+   <div class="stat"><span>Current streak</span><b id="streak">0 days</b></div>
+   <div class="stat"><span>Longest streak</span><b id="longest">0 days</b></div>
+   <div class="stat"><span>Today's plan</span><b id="planPercent">0%</b></div>
+  </div>
+ </div>
+ <h3>Your workspace</h3>
+ <div class="grid">
+  <div class="tile" onclick="openPage('syllabus')"><div class="ico">📚</div><div><strong>Syllabus</strong><small>Chapters and completion</small></div></div>
+  <div class="tile" onclick="openPage('tests')"><div class="ico">📈</div><div><strong>Tests</strong><small>Scores and analysis</small></div></div>
+  <div class="tile" onclick="openPage('records')"><div class="ico">📊</div><div><strong>Records</strong><small>Progress and backup</small></div></div>
+  <div class="tile" onclick="openPage('planner')"><div class="ico">🗓️</div><div><strong>Planner</strong><small>Calendar and tasks</small></div></div>
+  <div class="tile" onclick="openPage('focus')"><div class="ico">⏱️</div><div><strong>Focus</strong><small>Study timer</small></div></div>
+  <div class="tile" onclick="openPage('activity')"><div class="ico">🔥</div><div><strong>Activity</strong><small>Study history and streaks</small></div></div>
+  <div class="tile" onclick="openPage('brain')"><div class="ico">🧠</div><div><strong>Brain Gym</strong><small>Five brain challenges</small></div></div>
+  <div class="tile" onclick="openPage('flashcards')"><div class="ico">🗂️</div><div><strong>Flashcards</strong><small>Create and revise cards</small></div></div>
+ </div>
+ <div class="card"><h3>Recent activity</h3><div id="recentActivity" class="muted">No activity yet.</div></div>
+</section>
+
+<section id="profile" class="page">
+ <div class="sectionhead"><button class="back" onclick="openPage('home')">←</button><h2>Profile</h2></div>
+ <div class="card">
+  <img id="profileAvatar" class="avatar" alt="Profile picture">
+  <label>Profile picture</label><input id="avatarFile" type="file" accept="image/*" onchange="loadAvatar(event)">
+  <label>Your name</label><input id="profileName" placeholder="Enter your name">
+  <button class="primary" onclick="saveProfile()">Save profile</button>
+ </div>
+</section>
+
+<section id="settings" class="page">
+ <div class="sectionhead"><button class="back" onclick="openPage('home')">←</button><h2>Settings</h2></div>
+ <div class="card"><h3>Appearance and themes</h3><div id="themeOptions"></div></div>
+ <div class="card"><h3>Data dashboard</h3><div id="settingsStats"></div></div>
+ <div class="card"><h3>History</h3><button class="secondary" onclick="openPage('activity')">Open activity history</button></div>
+ <div class="card"><h3>Backup and restore</h3>
+  <button class="primary" onclick="exportData()">Export complete backup</button>
+  <label>Restore from backup JSON</label><input type="file" accept=".json,application/json" onchange="importData(event)">
+  <p class="muted">A backup includes syllabus, tests, planner, activity, flashcards, profile and theme.</p>
+ </div>
+ <div class="card"><h3>App information</h3><b>Maqsad JEE</b><p class="muted">Personal offline JEE Main workspace</p><p>Created by The Hero (Ankit Pathak)</p></div>
+</section>
+
+<section id="syllabus" class="page">
+ <div class="sectionhead"><button class="back" onclick="openPage('home')">←</button><h2>Syllabus tracker</h2></div>
+ <p class="muted">JEE Main 2028 · Provisional chapter list. Track PYQ, Book and Assignment completion.</p>
+ <div class="card"><h3>Overall progress</h3><div class="pie" id="overallPie" data-label="0%"></div><div class="between"><b id="coveredText">0 covered</b><span class="muted" id="remainingText"></span></div></div>
+ <div id="subjectCharts"></div>
+ <input id="search" placeholder="Search chapter..." oninput="renderChapters()">
+ <select id="filter" onchange="renderChapters()"><option>All</option><option>Physics</option><option>Chemistry</option><option>Mathematics</option></select>
+ <div id="chapterList"></div>
+</section>
+
+<section id="tests" class="page">
+ <div class="sectionhead"><button class="back" onclick="openPage('home')">←</button><h2>Test performance</h2></div>
+ <div class="summary">
+  <div class="stat"><span>Tests</span><b id="testTotal">0</b></div>
+  <div class="stat"><span>Average</span><b id="testAverage">—</b></div>
+  <div class="stat"><span>Best</span><b id="testBest">—</b></div>
+  <div class="stat"><span>Latest</span><b id="testLatest">—</b></div>
+ </div>
+ <div class="card"><h3>Score trend</h3><canvas id="testGraph" width="700" height="220"></canvas></div>
+ <div class="card"><h3 id="testFormTitle">Add a test</h3>
+  <input id="testName" placeholder="Test name"><input id="testDate" type="date">
+  <input id="testMax" type="number" min="1" placeholder="Maximum marks" value="300">
+  <div class="row"><input id="pMarks" type="number" placeholder="Physics marks"><input id="cMarks" type="number" placeholder="Chemistry marks"></div>
+  <input id="mMarks" type="number" placeholder="Mathematics marks">
+  <div class="row"><input id="correct" type="number" placeholder="Correct (optional)"><input id="wrong" type="number" placeholder="Wrong (optional)"></div>
+  <button class="primary" onclick="saveTest()">Save test</button><button class="secondary" onclick="clearTestForm()">Cancel edit</button>
+ </div>
+ <div class="card"><h3>Test history</h3><div id="testHistory"></div></div>
+</section>
+
+<section id="records" class="page">
+ <div class="sectionhead"><button class="back" onclick="openPage('home')">←</button><h2>Study records</h2></div>
+ <div class="card"><h3>Subject completion</h3><div id="recordSubjects"></div></div>
+ <div class="card"><h3>Chapter completion</h3><div class="summary"><div class="stat"><span>Completed</span><b id="recordDone">0</b></div><div class="stat"><span>Remaining</span><b id="recordLeft">0</b></div></div></div>
+ <div class="card"><h3>Test record</h3><div id="recordTests"></div></div>
+ <div class="card"><h3>Study time</h3><div id="recordTime"></div></div>
+ <div class="card"><button class="primary" onclick="exportData()">Export backup JSON</button><p class="muted">Keep a backup before clearing app data or uninstalling.</p></div>
+</section>
+
+<section id="planner" class="page">
+ <div class="sectionhead"><button class="back" onclick="openPage('home')">←</button><h2>Calendar planner</h2></div>
+ <div class="card">
+  <div class="between"><button class="secondary" onclick="changeMonth(-1)">‹</button><h3 id="monthTitle"></h3><button class="secondary" onclick="changeMonth(1)">›</button></div>
+  <div class="daygrid" id="calendar"></div>
+  <p class="muted" id="selectedDateLabel"></p>
+  <div class="summary"><div class="stat"><span>Completed</span><b id="dayDone">0</b></div><div class="stat"><span>Pending</span><b id="dayPending">0</b></div><div class="stat"><span>Total</span><b id="dayTotal">0</b></div><div class="stat"><span>Completion</span><b id="dayPct">0%</b></div></div>
+ </div>
+ <div class="card"><h3 id="planFormTitle">Add a task</h3>
+  <input id="planTask" placeholder="Task description">
+  <div class="row"><select id="planSubject"><option>Physics</option><option>Chemistry</option><option>Mathematics</option><option>Revision</option><option>Mock test</option><option>Other</option></select><input id="planTime" placeholder="Optional time"></div>
+  <button class="primary" onclick="savePlan()">Add task</button><button class="secondary" onclick="clearPlanForm()">Cancel edit</button>
+ </div>
+ <div class="card"><h3>Tasks for selected date</h3><div id="planList"></div></div>
+ <div class="card"><h3>Weekly and monthly overview</h3><div id="planStats"></div></div>
+</section>
+
+<section id="focus" class="page">
+ <div class="sectionhead"><button class="back" onclick="openPage('home')">←</button><h2>Focus timer</h2></div>
+ <div class="card">
+  <p class="muted">Choose a study session length and subject.</p>
+  <select id="focusSubject"><option>Physics</option><option>Chemistry</option><option>Mathematics</option><option>Revision</option><option>Other</option></select>
+  <select id="minutes"><option value="25">25 minutes</option><option value="45">45 minutes</option><option value="50">50 minutes</option><option value="60">60 minutes</option><option value="90">90 minutes</option></select>
+  <div class="timer" id="timer">25:00</div>
+  <div class="row"><button class="primary" onclick="startTimer()">Start</button><button class="secondary" onclick="pauseTimer()">Pause</button><button class="secondary" onclick="resetTimer()">Reset</button></div>
+  <p class="muted" id="timerStatus" style="text-align:center">Ready when you are.</p>
+ </div>
+ <div class="card"><h3>Manually add study session</h3><input id="manualDate" type="date"><div class="row"><select id="manualSubject"><option>Physics</option><option>Chemistry</option><option>Mathematics</option><option>Revision</option><option>Other</option></select><input id="manualMinutes" type="number" min="1" placeholder="Minutes"></div><input id="manualNote" placeholder="What did you study? (optional)"><button class="primary" onclick="addManualSession()">Add session</button></div>
+</section>
+
+<section id="activity" class="page">
+ <div class="sectionhead"><button class="back" onclick="openPage('home')">←</button><h2>Study activity</h2></div>
+ <div class="summary"><div class="stat"><span>Total study time</span><b id="activityTotal">0h</b></div><div class="stat"><span>Sessions</span><b id="activitySessions">0</b></div><div class="stat"><span>Current streak</span><b id="activityStreak">0</b></div><div class="stat"><span>Longest streak</span><b id="activityLongest">0</b></div></div>
+ <div class="card"><h3>Last 7 days</h3><div id="weeklyActivity"></div></div>
+ <div class="card"><h3>Streak calendar</h3><div id="streakCalendar" class="daygrid"></div></div>
+ <div class="card"><h3>Study history</h3><div id="activityHistory"></div></div>
+</section>
+
+<section id="brain" class="page">
+ <div class="sectionhead"><button class="back" onclick="openPage('home')">←</button><h2>Brain Gym</h2></div>
+ <div id="brainMenu" class="grid">
+  <div class="tile" onclick="startGame('rapid')"><div class="ico">⚡</div><strong>Rapid Calculation</strong><small>Arithmetic and number skills</small></div>
+  <div class="tile" onclick="startGame('detective')"><div class="ico">🔎</div><strong>Number Detective</strong><small>Find the pattern</small></div>
+  <div class="tile" onclick="startGame('logic')"><div class="ico">🧩</div><strong>Logic Arena</strong><small>Reasoning puzzles</small></div>
+  <div class="tile" onclick="startGame('memory')"><div class="ico">🧠</div><strong>Memory Challenge</strong><small>Remember the sequence</small></div>
+  <div class="tile" onclick="startGame('survival')"><div class="ico">🏆</div><strong>Survival Mode</strong><small>Continuous challenge</small></div>
+ </div>
+ <div id="gameArea" class="card" style="display:none">
+  <div class="between"><button class="secondary small" onclick="exitGame()">← Brain Gym</button><span class="badge" id="gameScore">Score: 0</span></div>
+  <h3 id="gameTitle"></h3>
+  <select id="difficulty" onchange="newQuestion()"><option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option><option value="4">Extreme</option></select>
+  <div class="bigquestion" id="gameQuestion"></div>
+  <div id="memoryOptions"></div>
+  <input id="gameAnswer" placeholder="Your answer">
+  <button class="primary" onclick="answerGame()">Submit answer</button>
+  <button class="secondary" onclick="newQuestion()">Next question</button>
+  <p id="gameFeedback" class="muted"></p>
+  <p class="muted" id="gameBest"></p>
+ </div>
+ <div class="card"><h3>Brain Gym records</h3><div id="brainRecords"></div></div>
+</section>
+
+<section id="flashcards" class="page">
+ <div class="sectionhead"><button class="back" onclick="openPage('home')">←</button><h2>Flashcards</h2></div>
+ <div class="card"><h3>Create a flashcard</h3>
+  <input id="deckName" placeholder="Deck name (e.g. Chemical Bonding)">
+  <textarea id="cardQuestion" rows="2" placeholder="Question / Front"></textarea>
+  <textarea id="cardAnswer" rows="3" placeholder="Answer / Back"></textarea>
+  <button class="primary" onclick="saveFlashcard()">Save flashcard</button>
+ </div>
+ <div class="card"><h3>Your decks</h3><div id="deckList"></div></div>
+ <div class="card" id="reviewArea" style="display:none"><div class="between"><h3 id="reviewDeck"></h3><span id="reviewCount" class="badge"></span></div>
+  <div class="bigquestion" id="reviewQuestion" style="font-size:20px"></div>
+  <div id="reviewAnswer" class="muted" style="display:none"></div>
+  <button class="secondary" onclick="flipCard()">Show answer</button>
+  <div class="row"><button class="secondary" onclick="rateCard(false)">Needs review</button><button class="primary" onclick="rateCard(true)">Know it</button></div>
+  <button class="secondary" onclick="nextCard()">Next card</button>
+ </div>
+</section>
+
+</main>
+<button class="fab" onclick="quickAdd()" title="Quick add">+</button>
+<footer>Maqsad JEE · Personal offline study workspace</footer>
+
+<script>
+const syllabus={
+Physics:["Units and Measurements","Kinematics","Laws of Motion","Work, Energy and Power","Rotational Motion","Gravitation","Properties of Solids and Liquids","Thermodynamics","Kinetic Theory of Gases","Oscillations and Waves","Electrostatics","Current Electricity","Magnetic Effects of Current and Magnetism","Electromagnetic Induction and Alternating Currents","Electromagnetic Waves","Optics","Dual Nature of Matter and Radiation","Atoms and Nuclei","Electronic Devices","Experimental Skills"],
+Chemistry:["Some Basic Concepts in Chemistry","Atomic Structure","Chemical Bonding and Molecular Structure","Chemical Thermodynamics","Solutions","Equilibrium","Redox Reactions and Electrochemistry","Chemical Kinetics","Classification of Elements and Periodicity in Properties","p-Block Elements","d- and f-Block Elements","Coordination Compounds","Purification and Characterisation of Organic Compounds","Some Basic Principles of Organic Chemistry","Hydrocarbons","Organic Compounds Containing Halogens","Organic Compounds Containing Oxygen","Organic Compounds Containing Nitrogen","Biomolecules","Principles Related to Practical Chemistry"],
+Mathematics:["Sets, Relations and Functions","Complex Numbers and Quadratic Equations","Matrices and Determinants","Permutations and Combinations","Binomial Theorem","Sequence and Series","Limits, Continuity and Differentiability","Integral Calculus","Differential Equations","Coordinate Geometry","Three-Dimensional Geometry","Vector Algebra","Statistics and Probability","Trigonometry"]
+};
+const organic=["Purification and Characterisation of Organic Compounds","Some Basic Principles of Organic Chemistry","Hydrocarbons","Organic Compounds Containing Halogens","Organic Compounds Containing Oxygen","Organic Compounds Containing Nitrogen","Biomolecules"];
+const inorganic=["Classification of Elements and Periodicity in Properties","p-Block Elements","d- and f-Block Elements","Coordination Compounds"];
+const themes=[
+{id:"midnight",name:"Midnight",colors:["#10151e","#1b2430","#82c9ae"]},
+{id:"forest",name:"Forest",colors:["#101a17","#192820","#83c59b"]},
+{id:"burgundy",name:"Burgundy",colors:["#1b1118","#291a24","#d7a7a2"]},
+{id:"mocha",name:"Mocha",colors:["#1c1713","#2a211b","#c9b08a"]},
+{id:"graphite",name:"Graphite",colors:["#151719","#202427","#a7c2ba"]},
+{id:"ivory",name:"Ivory",colors:["#f2efe6","#fffdf6","#8c9b70"]}
+];
+const defaults={checks:{},tests:[],plans:[],theme:"midnight",profile:{name:"Student",avatar:""},activity:[],flashcards:[],brain:{},settings:{}};
+let data;
+try{
+ const old=JSON.parse(localStorage.getItem("jeeCompanionData")||"{}");
+ data={...defaults,...old};
+ data.checks=old.checks||{};
+ data.tests=Array.isArray(old.tests)?old.tests:[];
+ data.plans=Array.isArray(old.plans)?old.plans:[];
+ data.activity=Array.isArray(old.activity)?old.activity:[];
+ data.flashcards=Array.isArray(old.flashcards)?old.flashcards:[];
+ data.brain=old.brain||{};
+ data.profile={...defaults.profile,...(old.profile||{})};
+}catch(e){data=structuredClone(defaults)}
+let selectedDate=isoToday(),calendarMonth=new Date(),editingTest=null,editingPlan=null;
+let timerInterval=null,timerEnd=0,remaining=1500,activeGame="",gameScore=0,currentAnswer=null,currentSequence=[],gameQuestionCount=0,shownAnswer=false,reviewDeck=null,reviewIndex=0;
+
+function isoToday(){let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function save(){localStorage.setItem("jeeCompanionData",JSON.stringify(data))}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function openPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ if(id==="settings")renderSettings();
+ if(id==="syllabus")renderSyllabus();
+ if(id==="tests")renderTests();
+ if(id==="records")renderRecords();
+ if(id==="planner")renderPlanner();
+ if(id==="activity")renderActivity();
+ if(id==="brain")renderBrainRecords();
+ if(id==="flashcards")renderDecks();
+ if(id==="profile")loadProfileForm();
+}
+function setTheme(id){
+ if(!themes.some(t=>t.id===id))return;
+ data.theme=id;document.body.dataset.theme=id;save();renderThemes();
+}
+function renderThemes(){
+ document.getElementById("themeOptions").innerHTML=themes.map(t=>`<div class="theme-option ${data.theme===t.id?"selected":""}" onclick="setTheme('${t.id}')"><div class="swatches">${t.colors.map(c=>`<i class="swatch" style="background:${c}"></i>`).join("")}</div><div style="flex:1;margin-left:10px"><b>${t.name}</b><div class="theme-note">${t.id==="midnight"?"Dark slate and sage":t.id==="forest"?"Deep green and natural accents":t.id==="burgundy"?"Wine and muted rose":t.id==="mocha"?"Warm brown and tan":t.id==="graphite"?"Charcoal and neutral": "Light paper and olive"}</div></div>${data.theme===t.id?"✓":""}</div>`).join("");
+}
+function renderSettings(){
+ renderThemes();
+ let a=allStats(),mins=data.activity.reduce((s,x)=>s+(Number(x.minutes)||0),0);
+ document.getElementById("settingsStats").innerHTML=`<p>Syllabus: <b>${a.pct}%</b></p><p>Tests saved: <b>${data.tests.length}</b></p><p>Study time: <b>${formatTime(mins)}</b></p><p>Flashcards: <b>${data.flashcards.length}</b></p>`;
+}
+function chapterKey(s,c){return s+"|"+c}
+function bookAllowed(s,c){return s!=="Chemistry"||(!organic.includes(c)&&!inorganic.includes(c))}
+function complete(s,c){let x=data.checks[chapterKey(s,c)]||{};return !!x.pyq&&!!x.assignment&&(!bookAllowed(s,c)||!!x.book)}
+function stats(s){let total=syllabus[s].length,done=syllabus[s].filter(c=>complete(s,c)).length;return{total,done,pct:Math.round(done/total*100)}}
+function allStats(){let total=0,done=0;Object.keys(syllabus).forEach(s=>{let x=stats(s);total+=x.total;done+=x.done});return{total,done,pct:Math.round(done/total*100)}}
+function pie(el,pct){el.style.background=`conic-gradient(var(--cyan) ${pct}%,var(--track) ${pct}% 100%)`;el.dataset.label=pct+"%"}
+function renderDashboard(){
+ let a=allStats();homePercent.textContent=a.pct+"%";homeBar.style.width=a.pct+"%";homeDone.textContent=a.done+" of "+a.total+" chapters completed";
+ homeName.textContent=data.profile.name||"Student";homeAvatar.src=data.profile.avatar||"";
+ let todayM=data.activity.filter(x=>x.date===isoToday()).reduce((s,x)=>s+Number(x.minutes||0),0);
+ todayTime.textContent=formatTime(todayM);let st=streakData();streak.textContent=st.current+" days";longest.textContent=st.longest+" days";
+ let plans=data.plans.filter(x=>x.date===isoToday()),done=plans.filter(x=>x.done).length;planPercent.textContent=(plans.length?Math.round(done/plans.length*100):0)+"%";
+ let recent=data.activity.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,4);
+ recentActivity.innerHTML=recent.length?recent.map(x=>`<div class="item">${esc(x.subject)} · ${x.minutes} min · ${esc(x.date)}<div class="muted">${esc(x.note||"Study session")}</div></div>`).join(""):"No activity yet.";
+}
+function renderSyllabus(){
+ let a=allStats();pie(overallPie,a.pct);coveredText.textContent=a.done+" chapters covered";remainingText.textContent=(a.total-a.done)+" remaining";
+ subjectCharts.innerHTML=Object.keys(syllabus).map(s=>{let x=stats(s);return `<div class="card"><div class="between"><b>${s}</b><b>${x.pct}%</b></div><div class="pie" data-label="${x.pct}%" style="background:conic-gradient(var(--cyan) ${x.pct}%,var(--track) ${x.pct}% 100%)"></div><div class="muted">${x.done} covered · ${x.total-x.done} remaining</div><div class="progress"><span style="width:${x.pct}%"></span></div></div>`}).join("");
+ renderChapters();
+}
+function renderChapters(){
+ let q=search.value.toLowerCase(),f=filter.value,html="";
+ Object.keys(syllabus).filter(s=>f==="All"||s===f).forEach(s=>{
+ html+=`<h3>${s} · ${stats(s).pct}%</h3>`;
+ syllabus[s].forEach(c=>{
+ if(!c.toLowerCase().includes(q))return;
+ let x=data.checks[chapterKey(s,c)]||{},allowed=bookAllowed(s,c),done=complete(s,c);
+ html+=`<div class="chapter"><div class="chaptertop"><b>${esc(c)}</b>${done?'<span class="badge">DONE</span>':""}</div><div class="checks"><label><input type="checkbox" ${x.pyq?"checked":""} onchange="setCheck('${s}','${c}','pyq',this.checked)"> PYQ</label>${allowed?`<label><input type="checkbox" ${x.book?"checked":""} onchange="setCheck('${s}','${c}','book',this.checked)"> Book</label>`:""}<label><input type="checkbox" ${x.assignment?"checked":""} onchange="setCheck('${s}','${c}','assignment',this.checked)"> Assignment</label></div></div>`;
+ });
+ });
+ chapterList.innerHTML=html||'<p class="muted">No chapters found.</p>';
+}
+function setCheck(s,c,t,v){let k=chapterKey(s,c);data.checks[k]=data.checks[k]||{};data.checks[k][t]=v;save();renderDashboard();renderSyllabus()}
+function saveProfile(){data.profile.name=profileName.value.trim()||"Student";save();renderDashboard();alert("Profile saved.")}
+function loadProfileForm(){profileName.value=data.profile.name||"";profileAvatar.src=data.profile.avatar||""}
+function loadAvatar(e){
+ let f=e.target.files[0];if(!f)return;
+ if(f.size>1500000){alert("Please choose an image smaller than 1.5 MB.");return}
+ let r=new FileReader();r.onload=()=>{data.profile.avatar=r.result;profileAvatar.src=r.result;homeAvatar.src=r.result;save()};r.readAsDataURL(f);
+}
+function percent(t){return t.max?100*t.total/t.max:0}
+function clearTestForm(){editingTest=null;testFormTitle.textContent="Add a test";["testName","pMarks","cMarks","mMarks","correct","wrong"].forEach(id=>document.getElementById(id).value="");testMax.value=300;testDate.value=isoToday()}
+function saveTest(){
+ let name=testName.value.trim(),max=Number(testMax.value),p=Number(pMarks.value)||0,c=Number(cMarks.value)||0,m=Number(mMarks.value)||0;
+ if(!name||max<=0||![p,c,m].every(Number.isFinite)||p<0||c<0||m<0||p+c+m>max){alert("Check the test name, maximum marks and subject marks.");return}
+ let t={name,date:testDate.value||isoToday(),max,p,c,m,total:p+c+m,correct:correct.value,wrong:wrong.value};
+ if(editingTest!==null)data.tests[editingTest]=t;else data.tests.push(t);
+ save();clearTestForm();renderTests();
+}
+function editTest(i){
+ let t=data.tests[i];editingTest=i;testFormTitle.textContent="Edit test";testName.value=t.name;testDate.value=t.date;testMax.value=t.max;pMarks.value=t.p;cMarks.value=t.c;mMarks.value=t.m;correct.value=t.correct||"";wrong.value=t.wrong||"";
+ window.scrollTo(0,0);
+}
+function deleteTest(i){if(!confirm("Delete this test record?"))return;data.tests.splice(i,1);save();renderTests()}
+function renderTests(){
+ let ts=data.tests,avg=ts.length?ts.reduce((s,t)=>s+percent(t),0)/ts.length:0;
+ testTotal.textContent=ts.length;testAverage.textContent=ts.length?Math.round(avg)+"%":"—";
+ testBest.textContent=ts.length?Math.round(Math.max(...ts.map(percent)))+"%":"—";testLatest.textContent=ts.length?Math.round(percent(ts[ts.length-1]))+"%":"—";
+ testHistory.innerHTML=ts.length?ts.map((t,i)=>({...t,i})).reverse().map(t=>`<div class="item"><div class="between"><b>${esc(t.name)}</b><b>${Math.round(percent(t))}%</b></div><div class="muted">${esc(t.date)} · ${t.total}/${t.max}</div><div class="muted">Physics ${t.p} · Chemistry ${t.c} · Maths ${t.m} · Correct ${t.correct||"—"} · Wrong ${t.wrong||"—"}</div><div class="row" style="margin-top:8px"><button class="secondary small" onclick="editTest(${t.i})">Edit</button><button class="danger small" onclick="deleteTest(${t.i})">Delete</button></div></div>`).join(""):"No tests added yet.";
+ drawGraph();
+}
+function drawGraph(){
+ let cv=testGraph,ctx=cv.getContext("2d"),w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);
+ let muted=getComputedStyle(document.body).getPropertyValue("--muted"),line=getComputedStyle(document.body).getPropertyValue("--line");
+ ctx.font="12px system-ui";ctx.fillStyle=muted;ctx.strokeStyle=line;
+ for(let i=0;i<=4;i++){let y=15+i*(h-40)/4;ctx.beginPath();ctx.moveTo(40,y);ctx.lineTo(w-10,y);ctx.stroke();ctx.fillText(100-i*25+"%",2,y+4)}
+ if(!data.tests.length)return;
+ let pts=data.tests.map((t,i)=>({x:42+i/Math.max(1,data.tests.length-1)*(w-60),y:15+(1-percent(t)/100)*(h-40)}));
+ ctx.strokeStyle=getComputedStyle(document.body).getPropertyValue("--cyan");ctx.lineWidth=3;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();
+ pts.forEach(p=>{ctx.fillStyle=getComputedStyle(document.body).getPropertyValue("--blue");ctx.beginPath();ctx.arc(p.x,p.y,5,0,7);ctx.fill()});
+}
+function renderRecords(){
+ let a=allStats();recordDone.textContent=a.done;recordLeft.textContent=a.total-a.done;
+ recordSubjects.innerHTML=Object.keys(syllabus).map(s=>{let x=stats(s);return `<div style="margin:12px 0"><div class="between"><b>${s}</b><span>${x.done}/${x.total} · ${x.pct}%</span></div><div class="progress"><span style="width:${x.pct}%"></span></div></div>`}).join("");
+ recordTests.textContent=data.tests.length+" tests saved.";
+ let mins=data.activity.reduce((s,x)=>s+Number(x.minutes||0),0);recordTime.textContent=formatTime(mins)+" across "+data.activity.length+" sessions.";
+}
+function formatTime(m){m=Math.round(m);return m>=60?Math.floor(m/60)+"h "+m%60+"m":m+"m"}
+function dateAdd(date,n){let d=new Date(date+"T12:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function changeMonth(n){calendarMonth.setMonth(calendarMonth.getMonth()+n);renderPlanner()}
+function renderPlanner(){
+ let y=calendarMonth.getFullYear(),m=calendarMonth.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+ monthTitle.textContent=calendarMonth.toLocaleString("en",{month:"long",year:"numeric"});
+ let names=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],html=names.map(x=>`<div class="muted" style="text-align:center">${x}</div>`).join("");
+ for(let i=0;i<first;i++)html+="<div></div>";
+ for(let d=1;d<=days;d++){
+ let date=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"),items=data.plans.filter(p=>p.date===date),done=items.filter(p=>p.done).length;
+ html+=`<div class="day ${date===selectedDate?"selected":""} ${date===isoToday()?"today":""}" onclick="selectDate('${date}')">${d}<small>${items.length?done+"/"+items.length:""}</small></div>`;
+ }
+ calendar.innerHTML=html;selectedDateLabel.textContent="Selected: "+selectedDate;
+ let ps=data.plans.map((p,i)=>({...p,i})).filter(p=>p.date===selectedDate),done=ps.filter(p=>p.done).length;
+ dayDone.textContent=done;dayPending.textContent=ps.length-done;dayTotal.textContent=ps.length;dayPct.textContent=(ps.length?Math.round(done/ps.length*100):0)+"%";
+ planList.innerHTML=ps.length?ps.map(p=>`<div class="item"><div class="between"><label><input type="checkbox" ${p.done?"checked":""} onchange="togglePlan(${p.i},this.checked)"> <b>${esc(p.task)}</b></label><span class="badge">${p.done?"Done":"Pending"}</span></div><div class="muted">${esc(p.subject)} · ${esc(p.time||"No time set")}</div><div class="row"><button class="secondary small" onclick="editPlan(${p.i})">Edit</button><button class="danger small" onclick="deletePlan(${p.i})">Delete</button></div></div>`).join(""):"No tasks for this date.";
+ let weekStart=dateAdd(isoToday(),-((new Date(isoToday()+"T12:00:00").getDay()+6)%7)),weekEnd=dateAdd(weekStart,6);
+ let wk=data.plans.filter(p=>p.date>=weekStart&&p.date<=weekEnd),mo=data.plans.filter(p=>p.date.slice(0,7)===isoToday().slice(0,7));
+ planStats.innerHTML=`This week: ${wk.filter(p=>p.done).length}/${wk.length} completed (${wk.length?Math.round(wk.filter(p=>p.done).length/wk.length*100):0}%).<br>This month: ${mo.filter(p=>p.done).length}/${mo.length} completed (${mo.length?Math.round(mo.filter(p=>p.done).length/mo.length*100):0}%).`;
+}
+function selectDate(d){selectedDate=d;renderPlanner()}
+function clearPlanForm(){editingPlan=null;planFormTitle.textContent="Add a task";planTask.value="";planTime.value=""}
+function savePlan(){
+ let task=planTask.value.trim();if(!task){alert("Enter a task description.");return}
+ let p={date:selectedDate,task,subject:planSubject.value,time:planTime.value.trim(),done:false};
+ if(editingPlan!==null){p.done=data.plans[editingPlan].done;data.plans[editingPlan]=p}else data.plans.push(p);
+ save();clearPlanForm();renderPlanner();renderDashboard();
+}
+function editPlan(i){let p=data.plans[i];editingPlan=i;selectedDate=p.date;planFormTitle.textContent="Edit task";planTask.value=p.task;planSubject.value=p.subject;planTime.value=p.time||"";renderPlanner()}
+function togglePlan(i,v){data.plans[i].done=v;save();renderPlanner();renderDashboard()}
+function deletePlan(i){if(!confirm("Delete this task?"))return;data.plans.splice(i,1);save();renderPlanner();renderDashboard()}
+function logSession(subject,minutes,note,date=isoToday()){
+ if(minutes<=0)return;
+ data.activity.push({date,subject,minutes:Math.round(minutes),note:note||"Study session",created:Date.now()});save();renderDashboard();
+}
+function addManualSession(){
+ let m=Number(manualMinutes.value);if(!m||m<1){alert("Enter a valid number of minutes.");return}
+ logSession(manualSubject.value,m,manualNote.value,manualDate.value||isoToday());manualMinutes.value="";manualNote.value="";alert("Study session recorded.");
+}
+function streakData(){
+ let dates=[...new Set(data.activity.filter(x=>Number(x.minutes)>0).map(x=>x.date))].sort();
+ let set=new Set(dates),cur=0,long=0,run=0;
+ dates.forEach((d,i)=>{if(i&&dateAdd(dates[i-1],1)===d)run++;else run=1;long=Math.max(long,run)});
+ let d=isoToday();if(!set.has(d))d=dateAdd(d,-1);
+ while(set.has(d)){cur++;d=dateAdd(d,-1)}
+ return{current:cur,longest:long};
+}
+function renderActivity(){
+ let mins=data.activity.reduce((s,x)=>s+Number(x.minutes||0),0),st=streakData();
+ activityTotal.textContent=formatTime(mins);activitySessions.textContent=data.activity.length;activityStreak.textContent=st.current;activityLongest.textContent=st.longest;
+ let last7=Array.from({length:7},(_,i)=>dateAdd(isoToday(),i-6));
+ weeklyActivity.innerHTML=last7.map(d=>{let m=data.activity.filter(x=>x.date===d).reduce((s,x)=>s+Number(x.minutes),0);return `<div style="margin:10px 0"><div class="between"><span>${d}</span><b>${formatTime(m)}</b></div><div class="progress"><span style="width:${Math.min(100,m/300*100)}%"></span></div></div>`}).join("");
+ let days=Array.from({length:35},(_,i)=>dateAdd(isoToday(),i-34));
+ streakCalendar.innerHTML=days.map(d=>{let m=data.activity.filter(x=>x.date===d).reduce((s,x)=>s+x.minutes,0);return `<div class="day" title="${d}: ${m} minutes" style="${m?"background:var(--tile);border-color:var(--cyan)":""}">${d.slice(8)}<small>${m?m+"m":""}</small></div>`}).join("");
+ activityHistory.innerHTML=data.activity.length?data.activity.slice().reverse().map((x,i)=>`<div class="item"><div class="between"><b>${esc(x.subject)}</b><b>${x.minutes} min</b></div><div class="muted">${esc(x.date)} · ${esc(x.note||"Study session")}</div><button class="danger small" onclick="deleteActivity(${data.activity.length-1-i})">Delete</button></div>`).join(""):"No study sessions recorded.";
+}
+function deleteActivity(i){if(!confirm("Delete this study record?"))return;data.activity.splice(i,1);save();renderActivity();renderDashboard()}
+function showTimer(){timer.textContent=String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0")}
+function startTimer(){
+ if(timerInterval)return;
+ let mins=Number(minutes.value);if(remaining<=0)remaining=mins*60;
+ timerEnd=Date.now()+remaining*1000;timerStatus.textContent="Focus session running.";
+ timerInterval=setInterval(()=>{
+ remaining=Math.max(0,Math.ceil((timerEnd-Date.now())/1000));showTimer();
+ if(remaining<=0){clearInterval(timerInterval);timerInterval=null;logSession(focusSubject.value,mins,"Completed focus timer");timerStatus.textContent="Session complete. Your study time has been recorded.";alert("Focus session completed! Study time recorded.");}
+ },250);
+}
+function pauseTimer(){if(timerInterval){remaining=Math.max(0,Math.ceil((timerEnd-Date.now())/1000));clearInterval(timerInterval);timerInterval=null}showTimer();timerStatus.textContent="Paused."}
+function resetTimer(){pauseTimer();remaining=Number(minutes.value)*60;showTimer();timerStatus.textContent="Ready when you are."}
+minutes.addEventListener("change",resetTimer);
+
+const gameNames={rapid:"Rapid Calculation",detective:"Number Detective",logic:"Logic Arena",memory:"Memory Challenge",survival:"Survival Mode"};
+function startGame(type){activeGame=type;gameScore=0;gameQuestionCount=0;brainMenu.style.display="none";gameArea.style.display="block";gameTitle.textContent=gameNames[type];newQuestion();renderBrainRecords()}
+function exitGame(){gameArea.style.display="none";brainMenu.style.display="grid";activeGame=""}
+function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function newQuestion(){
+ if(!activeGame)return;
+ gameQuestionCount++;gameScoreLabel();
+ gameFeedback.textContent="";gameAnswer.value="";memoryOptions.innerHTML="";currentAnswer=null;
+ let d=Number(difficulty.value);
+ if(activeGame==="rapid"){
+  let a=rand(5,12*d+8),b=rand(2,10*d+2),op=rand(0,3);
+  if(op===0){currentAnswer=a*b;gameQuestion.textContent=`${a} × ${b} = ?`}
+  if(op===1){currentAnswer=a+b;gameQuestion.textContent=`${a} + ${b} = ?`}
+  if(op===2){currentAnswer=a*b;gameQuestion.textContent=`${a*b} ÷ ${a} = ?`}
+  if(op===3){currentAnswer=a*a;gameQuestion.textContent=`${a}² = ?`}
+ }else if(activeGame==="detective"){
+  let a=rand(2,8),step=rand(2,5*d+2),mul=rand(1,2)===1;
+  if(mul){currentSequence=Array.from({length:4},(_,i)=>a*Math.pow(step,i));currentAnswer=a*Math.pow(step,4)}
+  else{currentSequence=Array.from({length:4},(_,i)=>a+i*step);currentAnswer=a+4*step}
+  gameQuestion.textContent=currentSequence.join(", ")+", ?";
+ }else if(activeGame==="logic"){
+  let a=rand(3,12),b=rand(2,10),kind=rand(0,2);
+  if(kind===0){currentAnswer=a+b;gameQuestion.textContent=`If ${a} + ${b} = ${a+b}, what is ${b} + ${a}?`}
+  if(kind===1){currentAnswer=a*2;gameQuestion.textContent=`A number is ${a}. What is double that number?`}
+  if(kind===2){currentAnswer=a;gameQuestion.textContent=`Which is larger: ${a} or ${b}? Enter the larger number.`;currentAnswer=Math.max(a,b)}
+ }else if(activeGame==="memory"){
+  let len=3+d,arr=Array.from({length:len},()=>rand(1,9));currentSequence=arr;currentAnswer=arr.join("");
+  gameQuestion.textContent="Remember this sequence: "+arr.join(" · ");
+  setTimeout(()=>{if(activeGame==="memory"&&gameQuestion.textContent.startsWith("Remember"))gameQuestion.textContent="Enter the sequence in order.";},2500);
+ }else if(activeGame==="survival"){
+  let a=rand(4,12*d+5),b=rand(2,9*d+2);currentAnswer=a*b;gameQuestion.textContent=`Survival round ${gameQuestionCount}: ${a} × ${b} = ?`;
+ }
+ gameBest.textContent="Best score: "+(data.brain[activeGame]||0);
+}
+function gameScoreLabel(){gameScoreEl.textContent="Score: "+gameScore}
+function answerGame(){
+ let v=gameAnswer.value.trim();if(!v){gameFeedback.textContent="Enter an answer first.";return}
+ let correct=String(v)===String(currentAnswer);
+ if(correct){gameScore++;gameFeedback.textContent="Correct! +1 point.";gameScoreLabel();data.brain[activeGame]=Math.max(data.brain[activeGame]||0,gameScore);save();gameBest.textContent="Best score: "+data.brain[activeGame];}
+ else{gameFeedback.textContent=activeGame==="survival"?"Incorrect. Survival run ended.":"Not quite. Try the next one."}
+ if(activeGame==="survival"&&!correct){gameAnswer.disabled=true;setTimeout(()=>{gameAnswer.disabled=false;gameQuestion.textContent="Run ended · Final score: "+gameScore;gameFeedback.textContent="Choose Next question to start again.";},50);return}
+}
+function renderBrainRecords(){brainRecords.innerHTML=Object.keys(gameNames).map(k=>`<div class="between item"><span>${gameNames[k]}</span><b>${data.brain[k]||0}</b></div>`).join("")}
+function saveFlashcard(){
+ let deck=deckName.value.trim(),q=cardQuestion.value.trim(),a=cardAnswer.value.trim();
+ if(!deck||!q||!a){alert("Enter a deck name, question and answer.");return}
+ data.flashcards.push({deck,q,a,known:false});save();cardQuestion.value="";cardAnswer.value="";renderDecks();
+}
+function renderDecks(){
+ let decks=[...new Set(data.flashcards.map(x=>x.deck))];
+ deckList.innerHTML=decks.length?decks.map(d=>{let n=data.flashcards.filter(x=>x.deck===d).length;return `<div class="item"><div class="between"><b>${esc(d)}</b><span>${n} cards</span></div><div class="row"><button class="primary small" onclick="startReview('${encodeURIComponent(d)}')">Revise</button><button class="danger small" onclick="deleteDeck('${encodeURIComponent(d)}')">Delete deck</button></div></div>`}).join(""):"No flashcards yet.";
+}
+function deleteDeck(d){d=decodeURIComponent(d);if(!confirm("Delete this entire deck?"))return;data.flashcards=data.flashcards.filter(x=>x.deck!==d);save();renderDecks()}
+function startReview(d){reviewDeck=decodeURIComponent(d);reviewIndex=0;reviewArea.style.display="block";showReviewCard()}
+function showReviewCard(){
+ let cards=data.flashcards.filter(x=>x.deck===reviewDeck);
+ if(!cards.length){reviewArea.style.display="none";return}
+ reviewIndex=reviewIndex%cards.length;let c=cards[reviewIndex];reviewDeckTitle.textContent=reviewDeck;reviewCount.textContent=(reviewIndex+1)+" / "+cards.length;reviewQuestion.textContent=c.q;reviewAnswer.textContent=c.a;reviewAnswer.style.display="none";
+}
+function flipCard(){reviewAnswer.style.display=reviewAnswer.style.display==="none"?"block":"none"}
+function nextCard(){reviewIndex++;showReviewCard()}
+function rateCard(known){let cards=data.flashcards.filter(x=>x.deck===reviewDeck),c=cards[reviewIndex];if(c)c.known=known;save();nextCard()}
+function quickAdd(){
+ let choice=prompt("Quick add:\n1 = Study session\n2 = Planner task\n3 = Test result\n4 = Flashcard\nEnter 1, 2, 3 or 4");
+ if(choice==="1"){openPage("focus");}
+ if(choice==="2"){selectedDate=isoToday();openPage("planner");planTask.focus()}
+ if(choice==="3"){openPage("tests");testName.focus()}
+ if(choice==="4"){openPage("flashcards");cardQuestion.focus()}
+}
+function exportData(){
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="Maqsad-JEE-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function importData(e){
+ let f=e.target.files[0];if(!f)return;
+ let r=new FileReader();r.onload=()=>{
+ try{
+ let x=JSON.parse(r.result);
+ if(!x||typeof x!=="object"||!x.checks||!Array.isArray(x.tests)||!Array.isArray(x.plans))throw Error("Invalid backup");
+ if(!confirm("Restore this backup? Current app data will be replaced."))return;
+ data={...defaults,...x,profile:{...defaults.profile,...(x.profile||{})},activity:Array.isArray(x.activity)?x.activity:[],flashcards:Array.isArray(x.flashcards)?x.flashcards:[],brain:x.brain||{}};
+ save();location.reload();
+ }catch(err){alert("Could not restore this file. Please choose a Maqsad JEE JSON backup.")}
+ };r.readAsText(f);
+}
+function renderInitial(){
+ document.body.dataset.theme=themes.some(t=>t.id===data.theme)?data.theme:"midnight";
+ renderDashboard();renderSyllabus();renderTests();renderPlansSafe();renderThemes();
+}
+function renderPlansSafe(){/* Planner renders when opened. */}
+/* Avoid clobbering browser element names with game variables. */
+const gameScoreEl=document.getElementById("gameScore");
+const reviewDeckTitle=document.getElementById("reviewDeck");
+/* Initial setup */
+testDate.value=isoToday();manualDate.value=isoToday();renderInitial();showTimer();renderBrainRecords();
+</script>
+</body>
+</html>
