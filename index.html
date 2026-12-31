@@ -253,9 +253,16 @@ auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(e=>console.warn(
 });
 window.addEventListener("online",()=>{if(currentUser&&cloudReady)syncNow(false)});
 
-/* App update checker: update version.json whenever a new index.html is deployed. */
+/* App update checker. Bump both this value and version.json for each release. */
 const MAQSAD_APP_VERSION = "1.0.1";
+const MAQSAD_ACK_VERSION_KEY = "maqsadJeeAcknowledgedUpdateVersion";
 let updateCheckBusy = false;
+function versionParts(value){return String(value||"0").split(".").map(part=>parseInt(part,10)||0)}
+function isNewerVersion(remote, local){
+ const a=versionParts(remote),b=versionParts(local),n=Math.max(a.length,b.length);
+ for(let i=0;i<n;i++){if((a[i]||0)>(b[i]||0))return true;if((a[i]||0)<(b[i]||0))return false;}
+ return false;
+}
 async function checkForAppUpdate(){
  if(updateCheckBusy || !navigator.onLine)return;
  updateCheckBusy=true;
@@ -263,10 +270,19 @@ async function checkForAppUpdate(){
   const response=await fetch("./version.json?check="+Date.now(),{cache:"no-store"});
   if(!response.ok)return;
   const info=await response.json();
-  if(info.version && info.version!==MAQSAD_APP_VERSION){
-   if(confirm("A new Maqsad JEE update is available. Update now?")){
-    const url=new URL(location.href);url.searchParams.set("appUpdate",info.version);location.replace(url.toString());
-   }else{updateCheckBusy=false;}
+  const remoteVersion=String(info.version||"").trim();
+  if(!remoteVersion || !isNewerVersion(remoteVersion,MAQSAD_APP_VERSION))return;
+  let acknowledged="";
+  try{acknowledged=localStorage.getItem(MAQSAD_ACK_VERSION_KEY)||""}catch(e){}
+  if(acknowledged===remoteVersion)return;
+  if(confirm("A new Maqsad JEE update is available. Update now?")){
+   try{localStorage.setItem(MAQSAD_ACK_VERSION_KEY,remoteVersion)}catch(e){}
+   const url=new URL(location.href);
+   url.searchParams.set("appUpdate",remoteVersion);
+   url.searchParams.set("refresh",Date.now().toString());
+   location.replace(url.toString());
+  }else{
+   try{localStorage.setItem(MAQSAD_ACK_VERSION_KEY,remoteVersion)}catch(e){}
   }
  }catch(e){console.warn("Maqsad update check unavailable:",e)}
  finally{updateCheckBusy=false;}
